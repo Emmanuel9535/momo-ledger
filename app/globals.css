@@ -136,14 +136,17 @@ button:active, a:active { transform: translateY(1px); }
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
 
-/* Login-only Manchester City-inspired sky-blue and white palette. */
-.auth-screen { background-color: #6CABDD !important; }
+/* Login-only Manchester City home-shirt-inspired sky-blue and white palette. */
+.auth-screen {
+  background-color: #6CABDD !important;
+  background-image: linear-gradient(135deg, transparent 0 43%, rgba(255, 255, 255, .96) 43% 55%, transparent 55% 100%) !important;
+}
 .auth-screen .primary-button,
 .auth-screen [class~="bg-[var(--yellow)]"] {
-  background-color: #FFFFFF !important;
+  background: linear-gradient(135deg, #FFFFFF 0 76%, #6CABDD 76% 100%) !important;
   color: #1C2C5B !important;
 }
-.auth-screen .primary-button:hover { background-color: #F5F7FA !important; }
+.auth-screen .primary-button:hover { background: linear-gradient(135deg, #F5F7FA 0 76%, #6CABDD 76% 100%) !important; }
 .auth-screen header button { border-color: #FFFFFF !important; color: #FFFFFF !important; }
 
 body:has(.auth-screen) > footer { display: none; }
