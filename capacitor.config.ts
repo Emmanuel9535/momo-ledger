@@ -11,7 +11,7 @@ const config: CapacitorConfig = {
     allowNavigation: ['momo-ledger-ojiit6tsz-ghana-first-streaming-network.vercel.app']
   },
   android: {
-    backgroundColor: '#004F71',
+    backgroundColor: '#1A1A1A',
     allowMixedContent: false
   }
 };

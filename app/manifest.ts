@@ -9,8 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "portrait-primary",
-    background_color: "#f4f7f8",
-    theme_color: "#00556f",
+    background_color: "#1a1a1a",
+    theme_color: "#1a1a1a",
     categories: ["business", "finance"],
     icons: [
       { src: "/icons/momo-ledger-icon-192-v2.png", sizes: "192x192", type: "image/png", purpose: "any" },
