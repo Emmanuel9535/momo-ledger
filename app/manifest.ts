@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "MoMo Ledger",
     short_name: "MoMo Ledger",
     description: "Mobile money business control for Ghanaian vendors.",
-    start_url: "/auth",
+    start_url: "/",
     scope: "/",
     display: "standalone",
     orientation: "portrait-primary",

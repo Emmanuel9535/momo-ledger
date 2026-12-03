@@ -15,8 +15,32 @@ function AuthForm() {
   const searchParams = useSearchParams();
   const [mode, setMode] = useState(searchParams.get("mode") === "register" ? "register" : searchParams.get("mode") === "recovery" ? "recovery" : "login");
   const [fullName, setFullName] = useState(""); const [phone, setPhone] = useState(""); const [email, setEmail] = useState(""); const [password, setPassword] = useState(""); const [confirmation, setConfirmation] = useState("");
-  const [notice, setNotice] = useState<{ type: "error" | "success"; text: string } | null>(null); const [busy, setBusy] = useState(false);
-  useEffect(() => { if (searchParams.get("mode")) setMode(searchParams.get("mode")!); }, [searchParams]);
+  const [notice, setNotice] = useState<{ type: "error" | "success"; text: string } | null>(null); const [busy, setBusy] = useState(false); const [checkingSession, setCheckingSession] = useState(true);
+  useEffect(() => {
+    if (searchParams.get("mode")) setMode(searchParams.get("mode")!);
+  }, [searchParams]);
+  useEffect(() => {
+    let active = true;
+    async function redirectExistingSession() {
+      if (!supabase) { if (active) setCheckingSession(false); return; }
+      const requestedMode = searchParams.get("mode");
+      if (requestedMode === "recovery" || requestedMode === "reset" || requestedMode === "register") {
+        if (active) setCheckingSession(false);
+        return;
+      }
+      const { data } = await supabase.auth.getSession();
+      if (!active) return;
+      if (data.session) {
+        const next = searchParams.get("next");
+        const destination = next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+        window.location.replace(destination);
+        return;
+      }
+      setCheckingSession(false);
+    }
+    void redirectExistingSession();
+    return () => { active = false; };
+  }, [searchParams, supabase]);
   const isRegister = mode === "register"; const isRecovery = mode === "recovery"; const isReset = mode === "reset"; const isLogin = !isRegister && !isRecovery && !isReset;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -28,8 +52,10 @@ function AuthForm() {
     if (isRegister) { const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { full_name: fullName.trim(), phone: phone.trim() }, emailRedirectTo: `${window.location.origin}/auth/callback?next=/setup` } }); setBusy(false); if (error) { setNotice({ type: "error", text: error.message }); return; } if (data.session) window.location.href = "/setup"; else { setMode("login"); setNotice({ type: "success", text: "Account created. Check your email to verify your address, then log in to continue setup." }); } return; }
     if (isRecovery) { const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/auth?mode=reset` }); setBusy(false); setNotice(error ? { type: "error", text: error.message } : { type: "success", text: "If an account exists for that email, a password reset link is on its way." }); return; }
     if (isReset) { const { error } = await supabase.auth.updateUser({ password }); setBusy(false); setNotice(error ? { type: "error", text: error.message } : { type: "success", text: "Password updated. You can continue to your workspace." }); if (!error) setTimeout(() => { window.location.href = "/setup"; }, 700); return; }
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password }); setBusy(false); if (error) setNotice({ type: "error", text: error.message }); else window.location.href = "/setup";
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password }); setBusy(false); if (error) setNotice({ type: "error", text: error.message }); else window.location.href = "/dashboard";
   }
+
+  if (checkingSession && isLogin) return <main className="grid min-h-screen place-items-center bg-[var(--teal)] text-white"><p className="text-sm">Opening your secure workspace…</p></main>;
 
   const title = isRegister ? "Create your owner account" : isRecovery ? "Recover your account" : isReset ? "Choose a new password" : "Sign in to MoMo Ledger";
   return <main className="auth-screen min-h-screen overflow-hidden bg-[var(--teal)] text-white"><div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col px-5 pt-7 sm:px-7"><header className="flex items-center justify-between"><Link href="/" aria-label="MoMo Ledger home" className="flex items-center gap-3 rounded-2xl bg-white/[0.06] p-1 pr-3 transition-colors hover:bg-white/10"><Image src="/momo-ledger-logo.png" alt="MoMo Ledger logo" width={72} height={72} priority className="h-16 w-16 shrink-0 rounded-2xl border border-white/20 object-cover" /><span><strong className="block text-lg font-extrabold tracking-tight">MoMo Ledger</strong><small className="text-xs text-white/65">Ghanaian business control</small></span></Link><button aria-label="Notifications" className="grid h-11 w-11 place-items-center rounded-full border-2 border-[var(--yellow)] text-[var(--yellow)]"><Bell size={22} strokeWidth={1.8} /></button></header>
