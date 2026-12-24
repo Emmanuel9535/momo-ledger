@@ -7,13 +7,14 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Activity, BarChart3, Bell, BookOpen, ChevronRight, CircleDollarSign, ContactRound,
   Home, LogOut, Menu, MoreHorizontal, Plus, Receipt, ReceiptText, Settings,
-  ShieldCheck, Store, Users, WalletCards, X,
+  ShieldCheck, ShoppingCart, Store, Users, WalletCards, X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase";
 
 const navigation: { label: string; href: string; icon: LucideIcon }[] = [
   { label: "Home", href: "/dashboard", icon: Home },
+  { label: "POS checkout", href: "/pos", icon: ShoppingCart },
   { label: "Transactions", href: "/transactions", icon: Receipt },
   { label: "Customers", href: "/customers", icon: Users },
   { label: "Reconciliation", href: "/reconciliation", icon: ShieldCheck },
