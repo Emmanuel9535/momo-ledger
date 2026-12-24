@@ -125,8 +125,14 @@ button:active, a:active { transform: translateY(1px); }
   body:has(.print-report) header,
   body:has(.print-report) aside,
   body:has(.print-report) nav { display: none !important; }
+  body:has(.print-receipt) header,
+  body:has(.print-receipt) aside,
+  body:has(.print-receipt) nav,
+  body:has(.print-receipt) main > :not(:has(.print-receipt)),
+  body:has(.print-receipt) main > div > :not(.print-receipt) { display: none !important; }
   body:has(.print-report) main { max-width: none !important; padding: 0 !important; }
-  .print-report { border: 0 !important; box-shadow: none !important; }
+  body:has(.print-receipt) main { max-width: none !important; padding: 0 !important; }
+  .print-report, .print-receipt { border: 0 !important; box-shadow: none !important; }
   .print-report .data-table { font-size: 9px; }
   .print-report .data-table th,
   .print-report .data-table td { padding: 5px 6px; }
