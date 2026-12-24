@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Activity, BarChart3, Bell, BookOpen, ChevronRight, CircleDollarSign, ContactRound,
   Home, LogOut, Menu, MoreHorizontal, Plus, Receipt, ReceiptText, Settings,
-  ShieldCheck, ShoppingCart, Store, Users, WalletCards, X,
+  Package, RefreshCcw, ShieldCheck, ShoppingCart, Store, Truck, Users, WalletCards, X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase";
@@ -15,6 +15,9 @@ import { createClient } from "@/lib/supabase";
 const navigation: { label: string; href: string; icon: LucideIcon }[] = [
   { label: "Home", href: "/dashboard", icon: Home },
   { label: "POS checkout", href: "/pos", icon: ShoppingCart },
+  { label: "Inventory", href: "/inventory", icon: Package },
+  { label: "Suppliers", href: "/suppliers", icon: Truck },
+  { label: "Returns & refunds", href: "/returns", icon: RefreshCcw },
   { label: "Transactions", href: "/transactions", icon: Receipt },
   { label: "Customers", href: "/customers", icon: Users },
   { label: "Reconciliation", href: "/reconciliation", icon: ShieldCheck },
@@ -25,6 +28,8 @@ const navigation: { label: string; href: string; icon: LucideIcon }[] = [
   { label: "Tracking", href: "/tracking", icon: Activity },
   { label: "Reports", href: "/reports", icon: BarChart3 },
   { label: "Attendants", href: "/attendants", icon: ContactRound },
+  { label: "Staff roles", href: "/staff", icon: ShieldCheck },
+  { label: "Shifts", href: "/shifts", icon: WalletCards },
 ];
 
 const moreNavigation: { label: string; href: string; icon: LucideIcon }[] = [
