@@ -48,10 +48,8 @@ export default function PosPage() {
           if (result.error) throw result.error;
         } else if (item.kind === "SALE") {
           const sale = item.payload as OfflineSale;
-          const result = await supabase.from("pos_sales").upsert({ id: sale.id, business_id: id, receipt_number: sale.receiptNumber, subtotal_pesewas: sale.subtotalPesewas, discount_pesewas: sale.discountPesewas, tax_pesewas: sale.taxPesewas, total_pesewas: sale.totalPesewas, payment_method: sale.paymentMethod, payment_details: sale.paymentDetails, client_transaction_id: sale.id, recorded_by: (await supabase.auth.getUser()).data.user?.id }, { onConflict: "business_id,client_transaction_id" });
+          const result = await supabase.rpc("pos_record_sale", { p_business_id: id, p_sale: sale });
           if (result.error) throw result.error;
-          const itemsResult = await supabase.from("pos_sale_items").upsert(sale.items.map((entry) => ({ sale_id: sale.id, product_id: entry.id, product_name: entry.name, sku: entry.sku ?? null, quantity: entry.quantity, unit_price_pesewas: entry.unitPricePesewas, discount_pesewas: 0, tax_pesewas: 0, line_total_pesewas: entry.unitPricePesewas * entry.quantity })), { onConflict: "id" });
-          if (itemsResult.error) throw itemsResult.error;
         }
         await offlinePos.syncQueue.delete(item.id);
       } catch (error) {
@@ -98,9 +96,12 @@ export default function PosPage() {
 
   async function checkout() {
     if (!offlinePos || !businessId || !cart.length || (payment === "CASH" && received < total)) { setNotice("Add items and provide enough payment before checkout."); return; }
+    const unavailable = cart.find((item) => !item.isService && item.quantity > item.stockQuantity);
+    if (unavailable) { setNotice(`Insufficient stock for ${unavailable.name}.`); return; }
     const sale: OfflineSale = { id: crypto.randomUUID(), businessId, receiptNumber: receiptNumber(), items: cart, subtotalPesewas: subtotal, discountPesewas: 0, taxPesewas: 0, totalPesewas: total, paymentMethod: payment, paymentDetails: payment === "CASH" ? { cashReceivedPesewas: received, changePesewas: change } : {}, status: "PENDING_SYNC", createdAt: new Date().toISOString(), syncAttempts: 0 };
     await offlinePos.sales.put(sale); await offlinePos.syncQueue.put({ id: newClientId("sync"), businessId, kind: "SALE", entityId: sale.id, payload: sale, status: "PENDING", attempts: 0, createdAt: new Date().toISOString() });
-    setCart([]); setCashReceived(""); setNotice(`${sale.receiptNumber} saved ${online ? "and queued for cloud sync" : "offline"}. Change: ${money(change)}`);
+    const updatedProducts = products.map((product) => { const item = cart.find((entry) => entry.id === product.id); return item && !product.isService ? { ...product, stockQuantity: product.stockQuantity - item.quantity } : product; });
+    await offlinePos.products.bulkPut(updatedProducts); setProducts(updatedProducts); setCart([]); setCashReceived(""); setNotice(`${sale.receiptNumber} saved ${online ? "and queued for cloud sync" : "offline"}. Change: ${money(change)}`);
   }
 
   return <div className="space-y-6"><header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="eyebrow">Point of sale</p><h1 className="page-title">Checkout</h1><p className="page-subtitle">Sell products and services even when the internet is unavailable.</p></div><div className={`flex items-center gap-2 rounded-full px-3 py-2 text-xs font-bold ${online ? "bg-green-50 text-green-700" : "bg-amber-50 text-amber-700"}`}>{online ? <Cloud size={15} /> : <CloudOff size={15} />}{online ? "Online · sync available" : "Offline · saved locally"}</div></header>
